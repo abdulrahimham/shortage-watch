@@ -1,0 +1,15 @@
+[project]
+name = "shortage-watch"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pandas>=3.1.1",
+    "requests>=2.34.2",
+]
+
+[dependency-groups]
+dev = [
+    "jupyterlab>=4.6.6",
+]
