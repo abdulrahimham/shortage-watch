@@ -31,3 +31,30 @@ short more often than drugs with 2 or 3. If risk keeps falling as
 manufacturers are added, with no sweet spot. Or if how much of the
 supply one company controls predicts shortages better than the number
 of manufacturers (the ifosfamide pattern).
+
+## D002: The shortage list alone can't answer my question
+**Date:** 2026-11-17
+
+**What I found:** The openFDA shortage data has 1,585 records but only
+227 drugs, because each record is one product (company, strength and
+package size), not one drug or one company. 158 of the 227 drugs in
+shortage (70%) list only one company. Ifosfamide has 8 records from
+4 companies and still went short. Only 59 records are marked Resolved,
+all last updated in 2026, which suggests FDA drops old resolved
+shortages from the list.
+
+**Decision:** Use the FDA shortage list to tell me which drugs went
+short. Add a second dataset listing all drugs and how many companies
+make each one, whether or not they've been in shortage. Count
+manufacturers as unique company names per drug, not records.
+
+**Options considered:** Using only the shortage list. Rejected because
+it has no comparison group.
+- **Why:** The FDA shortage list only includes drugs that went into
+  shortage, so it doesn't show how many drugs have one company overall.
+  Without that, I can't tell whether one-company drugs actually go
+  short more often, or just make up most drugs in general.
+
+**What would change my mind:** If I can't find a reliable list of all
+drugs and their manufacturers, I'd narrow the question to drugs that
+have been in shortage at least once.
