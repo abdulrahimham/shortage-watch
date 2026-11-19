@@ -1,5 +1,4 @@
-"""Download every record from the openFDA drug shortages API and save a dated raw snapshot."""
-
+import gzip
 import json
 from collections import Counter
 from datetime import date
@@ -13,7 +12,7 @@ records_per_request = 1000  # the most openFDA allows in one request
 raw_data_folder = Path(__file__).resolve().parent.parent / "data" / "raw"
 
 
-def fetch_all_shortage_records():
+def get_all_shortage_records():
     all_records = []
     records_to_skip = 0
     total_records = None
@@ -45,34 +44,30 @@ def fetch_all_shortage_records():
 
 def save_snapshot(all_records):
     raw_data_folder.mkdir(parents=True, exist_ok=True)
-    snapshot_path = raw_data_folder / f"shortages_{date.today().isoformat()}.json"
-    with open(snapshot_path, "w") as snapshot_file:
-        json.dump(all_records, snapshot_file, indent=2)
-    print(f"\nSaved snapshot to {snapshot_path}")
+    snapshot_path = raw_data_folder / f"shortages_{date.today().isoformat()}.json.gz"
+    with gzip.open(snapshot_path, "wt", encoding="utf-8") as snapshot_file:
+        json.dump(all_records, snapshot_file)
+    print(f"\nSaved compressed snapshot to {snapshot_path}")
 
 
 def print_first_look(all_records):
     print(f"\nTotal records: {len(all_records)}")
-
-    field_counts = Counter(field for record in all_records for field in record.keys())
-    print("\nFields (and how many records have each one):")
-    for field_name, record_count in field_counts.most_common():
-        print(f"  {field_name}: {record_count}")
 
     status_counts = Counter(record.get("status", "missing") for record in all_records)
     print("\nStatus values:")
     for status_value, record_count in status_counts.most_common():
         print(f"  {status_value}: {record_count}")
 
-    raw_posting_dates = [record.get("initial_posting_date") for record in all_records]
-    print(f"\nExample raw posting dates: {raw_posting_dates[:3]}")
-    posting_dates = pd.to_datetime(pd.Series(raw_posting_dates), format="%m/%d/%Y", errors="coerce")
-    print(f"Earliest posting date: {posting_dates.min()}")
-    print(f"Latest posting date: {posting_dates.max()}")
+    posting_dates = pd.to_datetime(
+        pd.Series([record.get("initial_posting_date") for record in all_records]),
+        format="%m/%d/%Y",
+        errors="coerce",
+    )
+    print(f"\nLatest posting date: {posting_dates.max()}")
     print(f"Dates that failed to parse: {posting_dates.isna().sum()}")
 
 
 if __name__ == "__main__":
-    shortage_records = fetch_all_shortage_records()
+    shortage_records = get_all_shortage_records()
     save_snapshot(shortage_records)
     print_first_look(shortage_records)

@@ -58,3 +58,31 @@ it has no comparison group.
 **What would change my mind:** If I can't find a reliable list of all
 drugs and their manufacturers, I'd narrow the question to drugs that
 have been in shortage at least once.
+
+## D003: How to store daily snapshots
+**Date:** 2026-11-18
+
+**What I found:** Each daily snapshot is 2.7 MB, about 1 GB a year.
+The record count changed overnight (1,585 to 1,584), so the list
+really does change day to day.
+
+**Decision:** Compress every snapshot (.json.gz) and commit it to
+GitHub. Automate the daily download with GitHub Actions so it runs
+even if I forget or my laptop is off. Running it by hand stays as a
+backup.
+
+**Options considered:**
+- Commit raw files: rejected, about 1 GB a year makes the repo slow
+  and bulky.
+- Keep files only on my laptop: rejected, one laptop failure would
+  erase history that can't be recovered.
+- Run the script by hand every day: rejected as the main method,
+  because a missed day is lost for good.
+- **Why:** The bigger risk is missing days, not running out of space.
+  The API only shows today's list, so a day I don't capture is gone
+  forever.
+
+**What would change my mind:** If GitHub's scheduled runs skip days
+often, I'd add a second collector on my laptop. If the compressed
+files still grow too large, I'd save only the records that changed
+each day.
