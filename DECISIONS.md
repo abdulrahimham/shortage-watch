@@ -64,7 +64,8 @@ have been in shortage at least once.
 
 **What I found:** Each daily snapshot is 2.7 MB, about 1 GB a year.
 The record count changed overnight (1,585 to 1,584), so the list
-really does change day to day.
+really does change day to day. Compressed, each snapshot is about 420 KB (down from 2.7 MB), roughly
+150 MB a year.
 
 **Decision:** Compress every snapshot (.json.gz) and commit it to
 GitHub. Automate the daily download with GitHub Actions so it runs
