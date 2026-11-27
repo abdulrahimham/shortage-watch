@@ -1,3 +1,5 @@
+"""Download every record from the openFDA drug shortages API and save a compressed snapshot named by FDA's update date."""
+
 import gzip
 import json
 from collections import Counter
@@ -8,7 +10,7 @@ import pandas as pd
 import requests
 
 shortages_api_url = "https://api.fda.gov/drug/shortages.json"
-records_per_request = 1000  # the most openFDA allows in one request
+records_per_request = 1000
 raw_data_folder = Path(__file__).resolve().parent.parent / "data" / "raw"
 
 
@@ -16,6 +18,7 @@ def get_all_shortage_records():
     all_records = []
     records_to_skip = 0
     total_records = None
+    fda_update_date = None
 
     while total_records is None or records_to_skip < total_records:
         response = requests.get(
@@ -28,8 +31,8 @@ def get_all_shortage_records():
 
         if total_records is None:
             total_records = response_json["meta"]["results"]["total"]
-            last_updated = response_json["meta"].get("last_updated", "unknown")
-            print(f"openFDA reports {total_records} records (last updated {last_updated})")
+            fda_update_date = response_json["meta"].get("last_updated")
+            print(f"openFDA reports {total_records} records (last updated {fda_update_date})")
 
         page_records = response_json.get("results", [])
         if not page_records:
@@ -39,15 +42,30 @@ def get_all_shortage_records():
         records_to_skip += len(page_records)
         print(f"Downloaded {len(all_records)} of {total_records}")
 
-    return all_records
+    return all_records, fda_update_date
 
 
-def save_snapshot(all_records):
+def choose_snapshot_date(fda_update_date):
+    try:
+        return date.fromisoformat(fda_update_date)
+    except (TypeError, ValueError):
+        print(f"Could not read FDA's update date ({fda_update_date}), using today's date instead")
+        return date.today()
+
+
+def save_snapshot(all_records, snapshot_date):
     raw_data_folder.mkdir(parents=True, exist_ok=True)
-    snapshot_path = raw_data_folder / f"shortages_{date.today().isoformat()}.json.gz"
-    with gzip.open(snapshot_path, "wt", encoding="utf-8") as snapshot_file:
-        json.dump(all_records, snapshot_file)
-    print(f"\nSaved compressed snapshot to {snapshot_path}")
+    snapshot_path = raw_data_folder / f"shortages_{snapshot_date.isoformat()}.json.gz"
+    if snapshot_path.exists():
+        print(f"\nReplacing existing snapshot for {snapshot_date}")
+
+    sorted_records = sorted(all_records, key=lambda record: json.dumps(record, sort_keys=True))
+    snapshot_bytes = json.dumps(sorted_records, sort_keys=True).encode("utf-8")
+
+    with open(snapshot_path, "wb") as raw_file:
+        with gzip.GzipFile(filename="", fileobj=raw_file, mode="wb", mtime=0) as gzip_file:
+            gzip_file.write(snapshot_bytes)
+    print(f"Saved compressed snapshot to {snapshot_path}")
 
 
 def print_first_look(all_records):
@@ -68,6 +86,7 @@ def print_first_look(all_records):
 
 
 if __name__ == "__main__":
-    shortage_records = get_all_shortage_records()
-    save_snapshot(shortage_records)
+    shortage_records, fda_update_date = get_all_shortage_records()
+    snapshot_date = choose_snapshot_date(fda_update_date)
+    save_snapshot(shortage_records, snapshot_date)
     print_first_look(shortage_records)

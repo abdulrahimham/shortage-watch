@@ -87,3 +87,30 @@ backup.
 often, I'd add a second collector on my laptop. If the compressed
 files still grow too large, I'd save only the records that changed
 each day.
+
+## D004: Name snapshots by FDA's date and run twice a day
+**Date:** 2026-11-27
+
+**What I found:** GitHub started my scheduled runs 5 to 11 hours late.
+The run meant for Nov 23 started at 6:10 pm Pacific, which was already
+Nov 24 in UTC (GitHub's time zone). It was saved as Nov 24, and the
+real Nov 24 run overwrote it. I recovered that file from git history
+(commit 1cc1adf) and labeled it Nov 23 by Pacific date, since older
+snapshots didn't record FDA's date.
+
+**Decision:** Name each snapshot by FDA's "last_updated" date instead
+of the date on GitHub's clock. Run the bot twice a day (7:15 am and
+7:15 pm Pacific). Sort records and remove the gzip timestamp so
+unchanged data produces an identical file and no extra commit.
+
+**Options considered:**
+- One run a day, scheduled earlier: rejected, delays were up to
+  11 hours, so any start time could still cross midnight.
+- Add the run time to every file name: rejected, I'd get two files
+  for some days and have to pick which one counts.
+- **Why:** FDA's date describes what data the file holds, not when the
+  bot happened to run. Two runs give each day a second chance.
+
+**What would change my mind:** If FDA's last_updated date stops
+changing daily or turns out to mean something else, I'd switch back to
+the run date with the time included.
