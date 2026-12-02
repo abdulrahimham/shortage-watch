@@ -96,7 +96,10 @@ The run meant for Nov 23 started at 6:10 pm Pacific, which was already
 Nov 24 in UTC (GitHub's time zone). It was saved as Nov 24, and the
 real Nov 24 run overwrote it. I recovered that file from git history
 (commit 1cc1adf) and labeled it Nov 23 by Pacific date, since older
-snapshots didn't record FDA's date.
+snapshots didn't record FDA's date. FDA updated its list on Nov 27,
+then not again on Nov 28 or 29 (Thanksgiving weekend), so there are no
+files for those two days. A missing date can mean FDA didn't update,
+not that the bot failed. The run log shows which.
 
 **Decision:** Name each snapshot by FDA's "last_updated" date instead
 of the date on GitHub's clock. Run the bot twice a day (7:15 am and
@@ -111,6 +114,71 @@ unchanged data produces an identical file and no extra commit.
 - **Why:** FDA's date describes what data the file holds, not when the
   bot happened to run. Two runs give each day a second chance.
 
-**What would change my mind:** If FDA's last_updated date stops
-changing daily or turns out to mean something else, I'd switch back to
-the run date with the time included.
+**What would change my mind:** If FDA's last_updated date turns out
+not to match when the data actually changed (for example, the data
+changes but the date doesn't), I'd switch to naming files by run date
+with the time included.
+
+## D005: Use the Orange Book to count manufacturers
+**Date:** 2026-11-30
+
+**Decision:** Count manufacturers using the FDA Orange Book: the number
+of different companies holding an active (not discontinued) approval
+for each drug. This limits my question to FDA-approved drugs listed in
+the Orange Book, which leaves out biologics and some older unapproved
+drugs.
+
+**Options considered:**
+- NDC Directory: rejected as the main source, because it counts every
+  company whose name is on the package, including repackagers and
+  distributors, so it overcounts manufacturers. I'll use it later as a
+  cross-check (a robustness check).
+- **Why:** My question is about the number of manufacturers.
+  Overcounting puts the error right in the thing I'm measuring, while
+  missing some drugs only narrows the scope.
+
+**Known limitation:** The Orange Book shows who holds an approval, not
+who actually makes or sells the drug. Approved doesn't mean selling,
+and selling doesn't mean approved. Ifosfamide shows both: Meitheal
+holds an approval but isn't in FDA's shortage record, while SteriMax is
+in the shortage record without a U.S. approval (most likely a temporary
+import during the shortage). Two approval holders could also rely on
+the same factory.
+
+**Update (2026-12-01):** I matched shortage records to the Orange Book
+by application number (NDA019763 in the shortage file = type N, number
+019763 in the Orange Book). 176 of 224 drugs on the shortage list (79%)
+matched. Of the 48 that didn't, 9 are biologics, which the Orange Book
+leaves out by design, and most of the rest are "To Be Discontinued"
+records (see D006).
+
+**What would change my mind:** If many drugs on the shortage list turn
+out to be missing from the Orange Book, my results would only cover a
+small part of the problem, and I'd add the NDC Directory to fill the
+gaps.
+ 
+## D006: What counts as a shortage
+**Date:** 2026-12-01
+
+**What I found:** 92% of the shortage records I couldn't match to the
+Orange Book were "To Be Discontinued," compared with 25% of all
+records. These records usually mean one company is stopping its
+version of a drug, not that the drug is running out nationwide. That's
+why common generics like allopurinol listed only one company.
+
+**Decision:** A drug counts as "in shortage" if it has at least one
+Current or Resolved record. "To Be Discontinued" records on their own
+don't count.
+
+**Options considered:**
+- Count every record: rejected, it treats one company quitting the
+  same as a nationwide shortage.
+- Count Current as shortages and track To Be Discontinued separately
+  as a possible early warning sign: saved for later, when I build the
+  prediction model.
+- **Why:** My question is whether a drug runs out, not whether one
+  company stops making its version.
+
+**What would change my mind:** If To Be Discontinued records often
+come right before a real shortage of the same drug, I'd bring them
+back as a predictor.
