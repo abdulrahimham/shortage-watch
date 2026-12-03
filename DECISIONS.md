@@ -240,3 +240,29 @@ way.
 **What would change my mind:** If I get more shortages to work with
 (University of Utah data) or pin down manufacturer counts (older
 Orange Book editions) and the ranges stop overlapping.
+
+## D009: Count independent manufacturers by parent company
+**Date:** 2026-12-03
+
+**What I found:** Comparing my Nov 17 and Dec 2 snapshots, 51 records
+disappeared. 21 were discontinuations that went through, and FDA
+removed them. The other 30 were Pfizer shortages that FDA relabeled
+under Hospira, a company Pfizer owns. In the Orange Book, Pfizer and
+Hospira count as two separate applicants.
+
+**Decision:** Count manufacturers by parent company, so sister
+companies like Pfizer and Hospira count as one. Use ownership as of my
+January 2022 baseline. Keep the count by company name as a
+robustness check.
+
+**Options considered:**
+- Count each company name separately: rejected as the main count,
+  because sister companies often share factories and business
+  decisions, so they can't really back each other up.
+- **Why:** My hypothesis is that more manufacturers protect a drug
+  because one can cover when another fails. Only independent companies
+  can do that.
+
+**What would change my mind:** If sister companies turn out to usually
+run separate factories and cover for each other during shortages, I'd
+count them separately.
