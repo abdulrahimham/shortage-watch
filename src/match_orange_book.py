@@ -1,10 +1,8 @@
-"""Match FDA shortage records to the Orange Book by application number."""
-
 import gzip
 import json
 import re
 import zipfile
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -12,6 +10,7 @@ import pandas as pd
 raw_data_folder = Path(__file__).resolve().parent.parent / "data" / "raw"
 type_letters = {"ANDA": "A", "NDA": "N", "BLA": "B"}
 group_priority = ["matched in Orange Book", "NDA/ANDA not in Orange Book", "biologic (BLA)", "other format"]
+shortage_statuses = {"Current", "Resolved"}  
 
 
 def load_latest_shortage_records():
@@ -48,24 +47,18 @@ def classify_record(record, orange_book_applications):
     return next(group for group in group_priority if group in groups_found)
 
 
-def print_unmatched_drugs(shortage_records, record_groups):
-    groups_per_drug = defaultdict(Counter)
-    forms_per_drug = defaultdict(set)
-    companies_per_drug = defaultdict(set)
+def build_drug_summaries(shortage_records, record_groups):
+    drug_summaries = {}
     for record, group in zip(shortage_records, record_groups):
         drug_name = record["generic_name"]
-        groups_per_drug[drug_name][group] += 1
-        forms_per_drug[drug_name].add(record.get("dosage_form", "unknown"))
-        companies_per_drug[drug_name].add(record.get("company_name", "unknown"))
-
-    unmatched_drugs = sorted(
-        drug_name for drug_name, groups in groups_per_drug.items() if "matched in Orange Book" not in groups
-    )
-    print(f"\nUnmatched drugs: {len(unmatched_drugs)}\n")
-    for drug_name in unmatched_drugs:
-        reasons = ", ".join(f"{group} ({count})" for group, count in groups_per_drug[drug_name].items())
-        forms = ", ".join(sorted(forms_per_drug[drug_name]))
-        print(f"{drug_name} | {forms} | {len(companies_per_drug[drug_name])} companies | {reasons}")
+        summary = drug_summaries.setdefault(
+            drug_name, {"groups": Counter(), "statuses": set(), "forms": set(), "companies": set()}
+        )
+        summary["groups"][group] += 1
+        summary["statuses"].add(record.get("status", "missing"))
+        summary["forms"].add(record.get("dosage_form", "unknown"))
+        summary["companies"].add(record.get("company_name", "unknown"))
+    return drug_summaries
 
 
 if __name__ == "__main__":
@@ -74,8 +67,31 @@ if __name__ == "__main__":
     orange_book_applications = set(zip(orange_book_products["Appl_Type"], orange_book_products["Appl_No"]))
 
     record_groups = [classify_record(record, orange_book_applications) for record in shortage_records]
-    print(f"\nShortage records: {len(shortage_records)}")
-    for group, record_count in Counter(record_groups).most_common():
-        print(f"  {group}: {record_count}")
+    drug_summaries = build_drug_summaries(shortage_records, record_groups)
 
-    print_unmatched_drugs(shortage_records, record_groups)
+    shortage_drug_names = sorted(
+        drug_name for drug_name, summary in drug_summaries.items() if summary["statuses"] & shortage_statuses
+    )
+    matched_shortage_drugs = [
+        drug_name for drug_name in shortage_drug_names
+        if "matched in Orange Book" in drug_summaries[drug_name]["groups"]
+    ]
+    unmatched_shortage_drugs = [
+        drug_name for drug_name in shortage_drug_names if drug_name not in matched_shortage_drugs
+    ]
+
+    print(f"\nAll drugs on FDA's list: {len(drug_summaries)}")
+    print(f"Drugs in shortage (at least one Current or Resolved record): {len(shortage_drug_names)}")
+    print(
+        f"Shortage drugs matched to the Orange Book: {len(matched_shortage_drugs)} of {len(shortage_drug_names)} "
+        f"({len(matched_shortage_drugs) / len(shortage_drug_names):.0%})"
+    )
+
+    print(f"\nUnmatched shortage drugs: {len(unmatched_shortage_drugs)}\n")
+    for drug_name in unmatched_shortage_drugs:
+        summary = drug_summaries[drug_name]
+        reasons = ", ".join(f"{group} ({count})" for group, count in summary["groups"].items())
+        print(
+            f"{drug_name} | {', '.join(sorted(summary['forms']))} | "
+            f"{len(summary['companies'])} companies | {', '.join(sorted(summary['statuses']))} | {reasons}"
+        )

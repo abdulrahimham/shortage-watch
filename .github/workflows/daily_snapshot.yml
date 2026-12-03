@@ -2,7 +2,7 @@ name: Daily shortage snapshot
 
 on:
   schedule:
-    - cron: "15 15 * * *"
+    - cron: "15 3,15 * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing new to commit"
           else
-            git commit -m "Daily snapshot $(date -u +%Y-%m-%d)"
+            git commit -m "Snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase
             git push
           fi

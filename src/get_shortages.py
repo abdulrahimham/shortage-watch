@@ -1,5 +1,3 @@
-"""Download every record from the openFDA drug shortages API and save a compressed snapshot named by FDA's update date."""
-
 import gzip
 import json
 from collections import Counter
