@@ -1,3 +1,4 @@
+import math
 import re
 
 from match_orange_book import (
@@ -48,6 +49,20 @@ def group_company_count(company_count):
     return "6+"
 
 
+def wilson_interval(shortage_count, drug_count, z_score=1.96):
+    if drug_count == 0:
+        return float("nan"), float("nan")
+    observed_rate = shortage_count / drug_count
+    denominator = 1 + z_score**2 / drug_count
+    center = (observed_rate + z_score**2 / (2 * drug_count)) / denominator
+    margin = (
+        z_score
+        * math.sqrt(observed_rate * (1 - observed_rate) / drug_count + z_score**2 / (4 * drug_count**2))
+        / denominator
+    )
+    return max(0.0, center - margin), min(1.0, center + margin)
+
+
 def print_shortage_rates(drug_table, title):
     results = (
         drug_table.groupby("company_group")["in_shortage"]
@@ -57,8 +72,19 @@ def print_shortage_rates(drug_table, title):
         .astype(int)
     )
     results["shortage_rate"] = results["in_shortage"] / results["drugs"].where(results["drugs"] > 0)
+    intervals = [
+        wilson_interval(shortage_count, drug_count)
+        for shortage_count, drug_count in zip(results["in_shortage"], results["drugs"])
+    ]
+    results["range_low"] = [interval[0] for interval in intervals]
+    results["range_high"] = [interval[1] for interval in intervals]
+    percent_format = "{:.1%}".format
     print(f"\n{title}")
-    print(results.to_string(formatters={"shortage_rate": "{:.1%}".format}))
+    print(
+        results.to_string(
+            formatters={"shortage_rate": percent_format, "range_low": percent_format, "range_high": percent_format}
+        )
+    )
 
 
 if __name__ == "__main__":

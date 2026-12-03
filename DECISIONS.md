@@ -182,3 +182,61 @@ don't count.
 **What would change my mind:** If To Be Discontinued records often
 come right before a real shortage of the same drug, I'd bring them
 back as a predictor.
+
+## D007: Count manufacturers before shortages happen (2022 cohort)
+**Date:** 2026-12-02
+
+**What I found:** My first result showed one-company drugs had the
+lowest shortage rate (0.9%), even among drugs with generics (1.2%).
+But I counted manufacturers as of today. FDA fast-tracks new generic
+approvals for drugs in shortage, so a drug that went short with 1
+company can show 4 companies today. That moves shortages out of the
+"1" row and makes one-company drugs look safer than they are (reverse
+causality).
+
+**Decision:** Count each drug's manufacturers as of January 1, 2022,
+using only approvals dated before then. Then check which drugs went
+into shortage after that date, using FDA's initial posting date. Leave
+out drugs already in shortage before 2022 and drugs with no approval
+before 2022. The Orange Book doesn't say when a product was
+discontinued, so run it two ways: a low count (only approvals still
+active today) and a high count (all approvals from before 2022,
+including ones discontinued since).
+
+**Options considered:**
+- Start in 2020: more years to watch, but FDA has already dropped many
+  shortages that started and ended since then.
+- Start in 2024: the shortage list is most complete, but only about
+  2 years to watch, so too few shortages.
+- **Why:** 2022 balances the two. It also fits the prediction model
+  later: learn from the past, test on recent years.
+
+**What would change my mind:** If the low and high counts give very
+different answers, the missing discontinuation dates matter too much,
+and I'd need older editions of the Orange Book.
+
+## D008: First cohort result: can't tell yet
+**Date:** 2026-12-02
+
+**What I found:** Counting manufacturers as of Jan 1, 2022, 34 drugs
+(low count) or 35 (high count) went into shortage afterward, out of
+about 2,500 to 4,100 drugs. Shortage rates by number of manufacturers
+ranged from 0% to 2.7%, and the 95% ranges (Wilson intervals) overlap
+for every group. The low and high counts also disagree: the 2-company
+group has the highest rate in one version and the lowest in the other.
+One-company drugs never had the highest rate in any version.
+
+**Decision:** Report this as "can't tell yet," not as evidence either
+way.
+
+**Options considered:**
+- Report the low-count table alone, where one-company drugs look
+  safest: rejected, it depends on a count I know is uncertain and on
+  differences of a few drugs.
+- **Why:** Under FDA's strict definition, new shortages are rare. FDA
+  counted 4 new shortages in 2025, while ASHP and the University of
+  Utah counted 89. Too few shortages means wide ranges.
+
+**What would change my mind:** If I get more shortages to work with
+(University of Utah data) or pin down manufacturer counts (older
+Orange Book editions) and the ranges stop overlapping.
